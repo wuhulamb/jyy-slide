@@ -42,6 +42,8 @@ header_color = "#9b2033"
 
 修改 `header_color` 即可更换主题色，其他配色会自动适配。程序会从 Markdown 所在目录向上查找配置文件；未找到时使用默认主题色。
 
+[themes.md](themes.md) 中提供了各大学官网的主题配色及对应 SVG 色卡，可以从中挑选喜欢的颜色复制到 `slidesgen.toml`。
+
 ## 快捷键
 
 | 按键 | 操作 |

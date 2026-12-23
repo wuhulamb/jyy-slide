@@ -22,12 +22,22 @@ MathJax = {
    ========================================================================== */
 
 :root {
-  --bg: #ffffff; --fg: #24212b;
-  --muted: #6d6268; --border: #e9d7da;
-  --blue: #8c2233; --cyan: #9b2033; --green: #15803d;
-  --purple: #9b2033; --red: #9b2033; --orange: #c2410c; --yellow: #a16207;
-  --code-bg: #fbf7f8; --quote-bg: #faf4f5;
+  /* 修改 --header 即可更换主题色，其余配色会自动派生 */
   --header: #9b2033;
+  --bg: #ffffff;
+  --fg: #24212b;
+  --muted: color-mix(in srgb, var(--header) 18%, #5c5660);
+  --border: color-mix(in srgb, var(--header) 16%, #ffffff);
+  --link: color-mix(in srgb, var(--header) 86%, #16161e);
+  --accent: var(--header);
+  --code-bg: color-mix(in srgb, var(--header) 5%, #ffffff);
+  --quote-bg: color-mix(in srgb, var(--header) 8%, #ffffff);
+  --quote-border: color-mix(in srgb, var(--header) 50%, #ffffff);
+  --marker: color-mix(in srgb, var(--header) 68%, #ffffff);
+  --marker-2: color-mix(in srgb, var(--header) 45%, #ffffff);
+  --header-strong: color-mix(in srgb, var(--header) 12%, #ffffff);
+  --th-bg: color-mix(in srgb, var(--header) 7%, #ffffff);
+  --pager-sep: color-mix(in srgb, var(--header) 25%, #ffffff);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -88,7 +98,7 @@ body {
   text-wrap: balance;
   text-shadow: 0 1px 2px rgba(20, 12, 39, .2), 0 2px 16px rgba(234, 224, 255, .08);
 }
-.slide .titlebar h1 :is(b, strong) { color: #ffe0ec; }  /* 深色条上浅色加粗 */
+.slide .titlebar h1 :is(b, strong) { color: var(--header-strong); }  /* 深色条上浅色加粗 */
 
 /* 顶部静态浅色光斑（无动画），正文区仍是白底 */
 .slide::before {
@@ -97,9 +107,9 @@ body {
   top: 0; left: 0; right: 0; height: 8em;
   z-index: 0;
   background:
-    radial-gradient(34em 10em at 12% -25%, rgba(196, 121, 142, .22), transparent 70%),
-    radial-gradient(30em 9em at 58% -40%, rgba(204, 142, 160, .18), transparent 70%),
-    radial-gradient(32em 10em at 94% -25%, rgba(203, 116, 141, .2), transparent 70%);
+    radial-gradient(34em 10em at 12% -25%, color-mix(in srgb, var(--header) 22%, transparent), transparent 70%),
+    radial-gradient(30em 9em at 58% -40%, color-mix(in srgb, var(--header) 16%, transparent), transparent 70%),
+    radial-gradient(32em 10em at 94% -25%, color-mix(in srgb, var(--header) 20%, transparent), transparent 70%);
   pointer-events: none;
 }
 
@@ -108,19 +118,19 @@ body {
 .slide h2 { font-size: 1.25em; color: var(--fg); margin: 1em 0 .5em; letter-spacing: .015em; text-wrap: balance; }
 .slide h3 { font-size: 1.2em; color: var(--muted); margin: 1em 0 .4em; }
 .slide p { margin: .5em 0; }
-.slide :is(b, strong), .slide :is(h1, h2, h3) :is(b, strong) { color: var(--red); }
+.slide :is(b, strong), .slide :is(h1, h2, h3) :is(b, strong) { color: var(--accent); }
 .slide ul, .slide ol { padding-left: 1.6em; margin: .5em 0; }
 .slide li { margin: .25em 0; }
-.slide li::marker { color: #b85a6a; }
-.slide li li::marker { color: #cc8794; }
-.slide a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.slide li::marker { color: var(--marker); }
+.slide li li::marker { color: var(--marker-2); }
+.slide a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .slide hr { border: 0; border-top: 1px solid var(--border); margin: 1.2em 0; }
 
 .slide blockquote {
-  border-left: 2px solid #d08b97; padding: .3em 1.2em; margin: .8em 0;
+  border-left: 2px solid var(--quote-border); padding: .3em 1.2em; margin: .8em 0;
   border-radius: 0 8px 8px 0;
   color: var(--muted);
-  background: linear-gradient(100deg, var(--quote-bg), rgba(250, 244, 245, .35));
+  background: linear-gradient(100deg, var(--quote-bg), color-mix(in srgb, var(--quote-bg) 35%, transparent));
 }
 .slide blockquote p { margin: .2em 0; }
 
@@ -131,7 +141,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: .1em .35em;
-  color: var(--purple);
+  color: var(--accent);
 }
 .slide pre {
   background: var(--code-bg);
@@ -151,7 +161,7 @@ body {
   font-size: .92em;
 }
 .slide :is(th, td) { border: 1px solid var(--border); padding: .3em .7em; text-align: left; }
-.slide th { background: #f8f1f2; font-weight: 600; }
+.slide th { background: var(--th-bg); font-weight: 600; }
 
 /* 图片：高度由 JS 写进 --image-height（内容放不下时二分缩小），
    这里只声明上限与居中，保证文字和图片共享同一份额度。 */
@@ -174,7 +184,7 @@ body {
   color: var(--muted);
   user-select: none;
 }
-.pager .sep { margin: 0 .3em; color: #cfb9bd; }
+.pager .sep { margin: 0 .3em; color: var(--pager-sep); }
 
 /* ---------- highlight.js（GitHub 主题，内联以免多一次请求） ---------- */
 .hljs { color: #24292e; background: #fff; display: block; overflow-x: auto; padding: 1em; }
@@ -206,9 +216,12 @@ body {
 }
 
 </style>
+<style>
+:root { --header: #9b2033; }
+</style>
 </head>
 <body>
-<!-- 生成信息：slides.md · 2026-12-23 18:29 -->
+<!-- 生成信息：slides.md · 2026-12-23 19:01 -->
 <div class="pager" id="pager"><span id="cur">1</span><span class="sep">/</span><span id="total">0</span></div>
 <!-- 真实幻灯片数据：构建期由 Jinja2 注入 JSON（tojson 会把 < 转成 \u003c，
      内容里出现 </script> 也不会提前闭合）。

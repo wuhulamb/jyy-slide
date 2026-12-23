@@ -34,10 +34,10 @@ def test_each_page_keeps_its_own_h1():
 
 def test_build_emits_single_file(tmp_path: Path):
     deck = tmp_path / "deck.md"
-    deck.write_text("# 测试\n\n## 公式\n\n$a_i$\n\n---\n\n# 二\n\n- a\n- b\n", encoding="utf-8")
+    deck.write_text("# 测试讲义\n\n## 公式\n\n$a_i$\n\n---\n\n# 二\n\n- a\n- b\n", encoding="utf-8")
     out = tmp_path / "out" / "deck.html"
 
-    result = build(deck, out, title="测试讲义")
+    result = build(deck, out)
     html = out.read_text(encoding="utf-8")
 
     assert result.slides == 2
@@ -50,3 +50,22 @@ def test_build_emits_single_file(tmp_path: Path):
     assert len(json.loads(data)) == 2
     # 没有外部资源（除 CDN 两个脚本）
     assert not re.search(r'src="(?!https://cdn\.jsdelivr\.net|data:)', html)
+
+
+def test_header_color_can_be_customized_by_config(tmp_path: Path):
+    deck = tmp_path / "deck.md"
+    deck.write_text("# 标题\n", encoding="utf-8")
+    out = tmp_path / "deck.html"
+    (tmp_path / "slidesgen.toml").write_text(
+        "[theme]\nheader_color = \"#1e3a8a\"\n", encoding="utf-8"
+    )
+
+    build(deck, out)
+    html = out.read_text(encoding="utf-8")
+    assert ":root { --header: #1e3a8a; }" in html
+
+    (tmp_path / "slidesgen.toml").write_text(
+        "[theme]\nheader_color = \"abc\"\n", encoding="utf-8"
+    )
+    build(deck, out)
+    assert ":root { --header: #aabbcc; }" in out.read_text(encoding="utf-8")

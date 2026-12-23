@@ -15,6 +15,11 @@ MathJax = {
 <style>
 {{ style_css }}
 </style>
+{% if header_color %}
+<style>
+:root { --header: {{ header_color }}; }
+</style>
+{% endif %}
 </head>
 <body>
 <!-- 生成信息：{{ source_name }} · {{ generated_at }} -->

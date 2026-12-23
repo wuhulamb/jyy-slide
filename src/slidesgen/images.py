@@ -67,12 +67,8 @@ def inline_images(
     *,
     max_width: int = 1600,
     quality: int = 82,
-    enabled: bool = True,
 ) -> tuple[list[str], list[InlinedImage]]:
     """把每页 HTML 里的本地图片换成 data URI，返回 (新页面, 处理记录)。"""
-    if not enabled:
-        return slides, []
-
     cache: dict[Path, InlinedImage] = {}
     done: list[InlinedImage] = []
 

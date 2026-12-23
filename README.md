@@ -20,24 +20,27 @@
 
 ```bash
 uv sync
-uv run slidesgen your.md -o out/slides.html
+uv run slidesgen your.md
 ```
 
-用浏览器打开生成的 HTML 文件即可放映。
-
-### 演示页
+默认在 Markdown 所在目录生成同名 HTML（`your.html`）。也可以指定输出路径：
 
 ```bash
-uv run slidesgen --demo -o out/demo.html
+uv run slidesgen your.md slides.html
 ```
 
-### 常用参数
+用浏览器打开生成的 HTML 文件即可放映。图片会自动以 base64 内联到 HTML 中。
 
-```bash
-uv run slidesgen your.md -o out/slides.html --title "自定义标题"
-uv run slidesgen your.md -o out/slides.html --no-inline-images
-uv run slidesgen your.md -o out/slides.html --max-image-width 1600 --image-quality 82
+### 配置文件
+
+在 Markdown 文件所在目录或其任意上级目录创建 `slidesgen.toml`：
+
+```toml
+[theme]
+header_color = "#9b2033"
 ```
+
+修改 `header_color` 即可更换主题色，其他配色会自动适配。程序会从 Markdown 所在目录向上查找配置文件；未找到时使用默认主题色。
 
 ## 快捷键
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import time
+import tomllib
 from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path
@@ -18,6 +19,8 @@ from .markdown_ext import preprocess, restore
 _SEPARATOR = re.compile(r"^\s*---\s*$")
 _FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 _H1 = re.compile(r"<h1[^>]*>([\s\S]*?)</h1\s*>", re.I)
+_HEX_COLOR = re.compile(r"^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+_CONFIG_NAME = "slidesgen.toml"
 
 
 @dataclass
@@ -86,6 +89,51 @@ def guess_title(pages: list[str], fallback: str = "Slides") -> str:
     return fallback
 
 
+def normalize_color(value: str) -> str:
+    """把 ``#rgb`` / ``#rrggbb`` 规范成小写 6 位十六进制颜色。"""
+    match = _HEX_COLOR.match(value.strip())
+    if not match:
+        raise ValueError(f"无效的颜色值：{value!r}（示例：#9b2033 或 #abc）")
+    digits = match.group(1).lower()
+    if len(digits) == 3:
+        digits = "".join(ch * 2 for ch in digits)
+    return "#" + digits
+
+
+def find_config(source: Path) -> Path | None:
+    """从 Markdown 所在目录向上查找 slidesgen.toml，再尝试当前目录。"""
+    seen: set[Path] = set()
+    for base in (source.resolve().parent, Path.cwd().resolve()):
+        for directory in (base, *base.parents):
+            if directory in seen:
+                continue
+            seen.add(directory)
+            candidate = directory / _CONFIG_NAME
+            if candidate.is_file():
+                return candidate
+    return None
+
+
+def load_config(source: Path) -> dict:
+    path = find_config(source)
+    if path is None:
+        return {}
+    with path.open("rb") as f:
+        return tomllib.load(f)
+
+
+def header_color_from_config(config: dict) -> str | None:
+    theme = config.get("theme")
+    value = theme.get("header_color") if isinstance(theme, dict) else None
+    if value is None:
+        value = config.get("header_color")
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError("配置项 theme.header_color 必须是字符串")
+    return normalize_color(value)
+
+
 def _static(name: str) -> str:
     return (
         resources.files("slidesgen").joinpath("static", name).read_text(encoding="utf-8")
@@ -106,40 +154,19 @@ def _template(name: str) -> jinja2.Template:
 def build(
     source: Path | str,
     output: Path | str | None = None,
-    *,
-    title: str | None = None,
-    inline_images_enabled: bool = True,
-    max_image_width: int = 1600,
-    image_quality: int = 82,
-    demo: bool = False,
 ) -> BuildResult:
-    """构建一份单文件幻灯片。
-
-    ``demo=True`` 时忽略 Markdown，渲染空数据 —— 页面里的 DEMO_SLIDES 会接管，
-    用来单独调 CSS/JS（原模板也是这样自测样式的）。
-    """
+    """构建一份单文件幻灯片。"""
     started = time.perf_counter()
     source = Path(source)
+    normalized_header = header_color_from_config(load_config(source))
 
-    if demo:
-        pages: list[str] = []
-        images: list[images_mod.InlinedImage] = []
-        deck_title = title or "演示幻灯片"
-    else:
-        markdown_text = source.read_text(encoding="utf-8")
-        pages = render_slides(markdown_text)
-        if not pages:
-            raise SystemExit(f"{source}: 一页都没有解析出来")
+    markdown_text = source.read_text(encoding="utf-8")
+    pages = render_slides(markdown_text)
+    if not pages:
+        raise SystemExit(f"{source}: 一页都没有解析出来")
 
-        images = []
-        if inline_images_enabled:
-            pages, images = images_mod.inline_images(
-                pages,
-                base_dir=source.parent,
-                max_width=max_image_width,
-                quality=image_quality,
-            )
-        deck_title = title or guess_title(pages, fallback=source.stem)
+    pages, images = images_mod.inline_images(pages, base_dir=source.parent)
+    deck_title = guess_title(pages, fallback=source.stem)
 
     html = _template("slides.html.j2").render(
         title=deck_title,
@@ -148,6 +175,7 @@ def build(
         slides_js=_static("slides.js"),
         source_name=source.name,
         generated_at=time.strftime("%Y-%m-%d %H:%M"),
+        header_color=normalized_header,
     )
 
     if output is None:

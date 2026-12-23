@@ -1,0 +1,28 @@
+[project]
+name = "slidesgen"
+version = "0.1.0"
+description = "Markdown → Jinja2 模板 + 自写 CSS/JS → 单文件 HTML 幻灯片"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "markdown>=3.6",
+    "jinja2>=3.1",
+    "pillow>=10.0",
+]
+
+[project.scripts]
+slidesgen = "slidesgen.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/slidesgen"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

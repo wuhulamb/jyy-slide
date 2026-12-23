@@ -1,0 +1,191 @@
+/* ==========================================================================
+   单文件幻灯片的全部样式：没有框架、没有构建步骤，改完重新渲染即可。
+   核心约定只有三条：
+   1. .slide 铺满视口，只有 .active 参与布局，翻页靠 display 切换 + 动画；
+   2. 每页开头的 <h1> 被 JS 提成 .titlebar，不参与整页缩放；
+   3. 正文在 .inner 里，放不下时整体 transform: scale()，不滚动、不裁剪。
+   ========================================================================== */
+
+:root {
+  --bg: #ffffff; --fg: #24212b;
+  --muted: #6d6268; --border: #e9d7da;
+  --blue: #8c2233; --cyan: #9b2033; --green: #15803d;
+  --purple: #9b2033; --red: #9b2033; --orange: #c2410c; --yellow: #a16207;
+  --code-bg: #fbf7f8; --quote-bg: #faf4f5;
+  --header: #9b2033;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: system-ui, "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  overflow: hidden;
+}
+
+/* ---------- 页 ---------- */
+.slide {
+  position: absolute;
+  inset: 0;                          /* 满屏，无外框 */
+  display: none;
+  padding: 3vh 4vw;
+  overflow: hidden;
+  background: var(--bg);
+  font-size: max(20px, 3.25vh);      /* 高分辨率下继续等比增大，不设上限 */
+  line-height: 1.7;
+}
+.slide .inner {
+  position: relative; z-index: 1;    /* 盖在顶部光斑 ::before 之上 */
+  display: flow-root;                /* 包含首尾 margin，保证测量完整 */
+  width: 100%;
+  overflow-wrap: anywhere;
+  transform-origin: top left;        /* JS 缩放锚点 */
+}
+
+/* 翻页过渡：新页沿翻页方向推入、旧页同速推出（--dir 由 JS 按方向设置）。
+   两页首尾相接一起移动，任何时刻都铺满屏幕，不会露出白底闪烁。 */
+.slide.active  { display: block; z-index: 2; animation: pagein .28s cubic-bezier(.22, .61, .36, 1); }
+.slide.leaving { display: block; z-index: 1; animation: pageout .28s cubic-bezier(.22, .61, .36, 1); }
+@keyframes pagein  { from { transform: translateX(calc(100% * var(--dir, 1))); } }
+/* 旧页少退出 4px：被新页压在下面，盖住两页接缝处的亚像素圆整白线 */
+@keyframes pageout { to   { transform: translateX(calc(var(--dir, 1) * (4px - 100%))); } }
+.slide.no-anim { animation: none; }  /* 初始页直接显示（须在上述规则之后） */
+
+/* ---------- 标题条 ---------- */
+/* JS 把每页开头的 <h1> 提到 .inner 之外 → 不参与整页缩放；
+   负 margin 抵消 slide 的 padding，左右/上方始终顶格。 */
+.slide .titlebar {
+  position: relative; z-index: 2;
+  margin: -3vh -4vw .8em;
+  padding: .36em 4vw;
+}
+.slide .titlebar::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: var(--header);
+  pointer-events: none;
+}
+.slide .titlebar h1 {
+  position: relative;
+  font-size: 1.55em; color: #fbfaff;
+  overflow-wrap: anywhere;
+  letter-spacing: .015em;
+  text-wrap: balance;
+  text-shadow: 0 1px 2px rgba(20, 12, 39, .2), 0 2px 16px rgba(234, 224, 255, .08);
+}
+.slide .titlebar h1 :is(b, strong) { color: #ffe0ec; }  /* 深色条上浅色加粗 */
+
+/* 顶部静态浅色光斑（无动画），正文区仍是白底 */
+.slide::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 8em;
+  z-index: 0;
+  background:
+    radial-gradient(34em 10em at 12% -25%, rgba(196, 121, 142, .22), transparent 70%),
+    radial-gradient(30em 9em at 58% -40%, rgba(204, 142, 160, .18), transparent 70%),
+    radial-gradient(32em 10em at 94% -25%, rgba(203, 116, 141, .2), transparent 70%);
+  pointer-events: none;
+}
+
+/* ---------- 正文排版 ---------- */
+.slide .inner h1 { font-size: 1.55em; margin: 0 0 .6em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+.slide h2 { font-size: 1.25em; color: var(--fg); margin: 1em 0 .5em; letter-spacing: .015em; text-wrap: balance; }
+.slide h3 { font-size: 1.2em; color: var(--muted); margin: 1em 0 .4em; }
+.slide p { margin: .5em 0; }
+.slide :is(b, strong), .slide :is(h1, h2, h3) :is(b, strong) { color: var(--red); }
+.slide ul, .slide ol { padding-left: 1.6em; margin: .5em 0; }
+.slide li { margin: .25em 0; }
+.slide li::marker { color: #b85a6a; }
+.slide li li::marker { color: #cc8794; }
+.slide a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.slide hr { border: 0; border-top: 1px solid var(--border); margin: 1.2em 0; }
+
+.slide blockquote {
+  border-left: 2px solid #d08b97; padding: .3em 1.2em; margin: .8em 0;
+  border-radius: 0 8px 8px 0;
+  color: var(--muted);
+  background: linear-gradient(100deg, var(--quote-bg), rgba(250, 244, 245, .35));
+}
+.slide blockquote p { margin: .2em 0; }
+
+.slide :not(pre) > code {
+  font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: .88em;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .1em .35em;
+  color: var(--purple);
+}
+.slide pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .7em 1em;
+  margin: .7em 0;
+  overflow: auto;                    /* 超宽代码自己滚，不撑破整页缩放 */
+  font-size: .82em;
+  line-height: 1.55;
+}
+.slide pre code { font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace; background: none; border: 0; padding: 0; color: var(--fg); }
+
+.slide table {
+  border-collapse: collapse;
+  margin: .7em 0;
+  font-size: .92em;
+}
+.slide :is(th, td) { border: 1px solid var(--border); padding: .3em .7em; text-align: left; }
+.slide th { background: #f8f1f2; font-weight: 600; }
+
+/* 图片：高度由 JS 写进 --image-height（内容放不下时二分缩小），
+   这里只声明上限与居中，保证文字和图片共享同一份额度。 */
+.slide .inner img {
+  display: block;
+  max-width: 100%;
+  max-height: var(--image-height, 52vh);
+  width: auto; height: auto;
+  margin: .6em auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 14px rgba(36, 33, 43, .07);
+}
+.slide .inner img.solo { margin: .2em auto; }
+
+/* ---------- 页码 ---------- */
+.pager {
+  position: fixed; right: 1.4em; bottom: .9em; z-index: 10;
+  font: 500 13px/1 system-ui, sans-serif;
+  color: var(--muted);
+  user-select: none;
+}
+.pager .sep { margin: 0 .3em; color: #cfb9bd; }
+
+/* ---------- highlight.js（GitHub 主题，内联以免多一次请求） ---------- */
+.hljs { color: #24292e; background: #fff; display: block; overflow-x: auto; padding: 1em; }
+.hljs-doctag, .hljs-keyword, .hljs-meta .hljs-keyword, .hljs-template-tag,
+.hljs-template-variable, .hljs-type, .hljs-variable.language_ { color: #d73a49; }
+.hljs-title, .hljs-title.class_, .hljs-title.class_.inherited__,
+.hljs-title.function_ { color: #6f42c1; }
+.hljs-attr, .hljs-attribute, .hljs-literal, .hljs-meta, .hljs-number,
+.hljs-operator, .hljs-selector-attr, .hljs-selector-class, .hljs-selector-id,
+.hljs-variable { color: #005cc5; }
+.hljs-meta .hljs-string, .hljs-regexp, .hljs-string { color: #032f62; }
+.hljs-built_in, .hljs-symbol { color: #e36209; }
+.hljs-code, .hljs-comment, .hljs-formula { color: #6a737d; }
+.hljs-name, .hljs-quote, .hljs-selector-pseudo, .hljs-selector-tag { color: #22863a; }
+.hljs-subst { color: #24292e; }
+.hljs-section { color: #005cc5; font-weight: 700; }
+.hljs-bullet { color: #735c0f; }
+.hljs-emphasis { color: #24292e; font-style: italic; }
+.hljs-strong { color: #24292e; font-weight: 700; }
+.hljs-addition { color: #22863a; background: #f0fff4; }
+.hljs-deletion { color: #b31d28; background: #ffeef0; }
+
+/* 打印：一页一张纸，缩放还原 —— 顺手把 @media print 也做掉 */
+@media print {
+  body { overflow: visible; }
+  .pager { display: none; }
+  .slide { position: static; display: block !important; page-break-after: always; height: 100vh; }
+  .slide .inner { transform: none !important; }
+}

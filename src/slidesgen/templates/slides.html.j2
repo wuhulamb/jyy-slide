@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>{{ title }}</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+<style>
+{{ style_css }}
+</style>
+</head>
+<body>
+<!-- 生成信息：{{ source_name }} · {{ generated_at }} -->
+<div class="pager" id="pager"><span id="cur">1</span><span class="sep">/</span><span id="total">0</span></div>
+<!-- 真实幻灯片数据：构建期由 Jinja2 注入 JSON（tojson 会把 < 转成 \u003c，
+     内容里出现 </script> 也不会提前闭合）。
+     直接打开模板、或数据为空时解析失败 → 走脚本里的 DEMO_SLIDES。 -->
+<script id="slides-data" type="application/json">{{ slides | tojson }}</script>
+<script>
+{{ slides_js }}
+</script>
+</body>
+</html>

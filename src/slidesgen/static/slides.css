@@ -148,19 +148,24 @@ body {
 .slide :is(th, td) { border: 1px solid var(--border); padding: .3em .7em; text-align: left; }
 .slide th { background: var(--th-bg); font-weight: 600; }
 
-/* 图片：高度由 JS 写进 --image-height（内容放不下时二分缩小），
-   这里只声明上限与居中，保证文字和图片共享同一份额度。 */
-.slide .inner img {
+.slide img {
   display: block;
-  max-width: 100%;
-  max-height: var(--image-height, 52vh);
-  width: auto; height: auto;
-  margin: .6em auto;
+  max-width: 90%;
+  margin: .8em auto;
   border-radius: 8px;
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 14px rgba(36, 33, 43, .07);
 }
-.slide .inner img.solo { margin: .2em auto; }
+.slide video {
+  display: block;
+  margin-inline: auto;
+}
+/* 溢出时优先压缩图片占用的布局空间，再缩放正文。支持多图。 */
+.slide .inner img {
+  /* 根据可用空间主动定宽，允许超过原图尺寸及 HTML 的 width/height 属性。 */
+  width: min(90%, calc(var(--image-height, 60vh) * var(--image-ratio, 1)));
+  height: auto;
+  max-height: var(--image-height, 60vh);
+  object-fit: contain;
+}
 
 /* ---------- 页码 ---------- */
 .pager {

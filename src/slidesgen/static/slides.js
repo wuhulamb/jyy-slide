@@ -100,12 +100,6 @@
     section.innerHTML = title + '<div class="inner">' + body + "</div>";
 
     spaceChineseQuotes(section);
-
-    // 整页只有一张图：去掉多余边距，让图尽量占满（原文件第 21/31 页就是这种）
-    const inner = section.querySelector(".inner");
-    if (inner.children.length === 1 && inner.firstElementChild.tagName === "IMG") {
-      inner.firstElementChild.classList.add("solo");
-    }
     return section;
   }
 
@@ -224,6 +218,11 @@
       inner.style.transform = "none";
       const height = Math.max(1, bottom - inner.offsetTop);
       const images = inner.querySelectorAll("img");
+      images.forEach((img) => {
+        if (img.naturalWidth && img.naturalHeight) {
+          img.style.setProperty("--image-ratio", img.naturalWidth / img.naturalHeight);
+        }
+      });
 
       const contentScale = () =>
         Math.min(

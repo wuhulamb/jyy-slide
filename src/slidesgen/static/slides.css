@@ -23,6 +23,7 @@
   --header-strong: color-mix(in srgb, var(--header) 12%, #ffffff);
   --th-bg: color-mix(in srgb, var(--header) 7%, #ffffff);
   --pager-sep: color-mix(in srgb, var(--header) 25%, #ffffff);
+  --mono: "JetBrains Mono", "Cascadia Code", "Cascadia Mono", "Consolas", "SF Mono", "Menlo", "Monaco", "Noto Sans Mono", ui-monospace, monospace;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -120,7 +121,7 @@ body {
 .slide blockquote p { margin: .2em 0; }
 
 .slide :not(pre) > code {
-  font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--mono);
   font-size: .88em;
   background: var(--code-bg);
   border: 1px solid var(--border);
@@ -138,7 +139,7 @@ body {
   font-size: .82em;
   line-height: 1.55;
 }
-.slide pre code { font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace; background: none; border: 0; padding: 0; color: var(--fg); }
+.slide pre code { font-family: var(--mono); background: none; border: 0; padding: 0; color: var(--fg); }
 
 .slide table {
   border-collapse: collapse;
